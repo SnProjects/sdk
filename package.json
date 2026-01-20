@@ -1,0 +1,39 @@
+{
+  "name": "@quota/sdk",
+  "version": "0.1.0",
+  "description": "Quota SDK for usage-based billing of AI features",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "lint": "eslint src"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.0"
+  },
+  "peerDependencies": {},
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "ai",
+    "billing",
+    "metering",
+    "usage",
+    "openai",
+    "anthropic",
+    "llm"
+  ],
+  "license": "MIT"
+}
