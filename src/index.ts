@@ -1,9 +1,9 @@
 /**
- * @usequota/sdk - Usage-based billing for AI features
+ * @quotadev/sdk - Usage-based billing for AI features
  *
  * @example
  * ```ts
- * import { Quota } from '@usequota/sdk';
+ * import { Quota } from '@quotadev/sdk';
  *
  * const quota = new Quota({ apiKey: process.env.QUOTA_KEY });
  *

@@ -259,7 +259,7 @@ interface QuotaAISDKTelemetryOptions {
  * Usage:
  * ```ts
  * import { wrapLanguageModel } from "ai";
- * import { createQuotaAISDKTelemetryMiddleware } from "@usequota/sdk";
+ * import { createQuotaAISDKTelemetryMiddleware } from "@quotadev/sdk";
  *
  * const model = wrapLanguageModel({
  *   model: openai("gpt-4o"),
