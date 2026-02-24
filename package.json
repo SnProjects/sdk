@@ -1,6 +1,6 @@
 {
   "name": "@quotadev/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Quota SDK for usage-based billing of AI features",
   "type": "module",
   "main": "./dist/index.cjs",
