@@ -1,12 +1,13 @@
-# `@quota/sdk`
+# `@quotadev/sdk`
 
 Quota SDK for usage tracking, billing helpers, and AI SDK telemetry correlation.
 
 ## AI SDK Telemetry Middleware
 
-`@quota/sdk` now exports `createQuotaAISDKTelemetryMiddleware()` for the Vercel AI SDK.
+`@quotadev/sdk` now exports `createQuotaAISDKTelemetryMiddleware()` for the Vercel AI SDK.
 
 It:
+
 - enables `experimental_telemetry` by default
 - injects a correlation request ID (`x-request-id`)
 - optionally injects Quota proxy headers (`x-quota-customer`, `x-quota-tag`)
@@ -15,7 +16,7 @@ It:
 ### Install
 
 ```bash
-pnpm add @quota/sdk ai
+pnpm add @quotadev/sdk ai
 ```
 
 ## Quickstart (AI SDK + Quota Proxy)
@@ -23,7 +24,7 @@ pnpm add @quota/sdk ai
 ```ts
 import { wrapLanguageModel, generateText } from "ai";
 import { openai } from "@ai-sdk/openai";
-import { createQuotaAISDKTelemetryMiddleware } from "@quota/sdk";
+import { createQuotaAISDKTelemetryMiddleware } from "@quotadev/sdk";
 
 const model = wrapLanguageModel({
   model: openai("gpt-4o", {
@@ -57,7 +58,7 @@ const result = await generateText({
 ```ts
 import { wrapLanguageModel, streamText } from "ai";
 import { openrouter } from "@openrouter/ai-sdk-provider";
-import { createQuotaAISDKTelemetryMiddleware } from "@quota/sdk";
+import { createQuotaAISDKTelemetryMiddleware } from "@quotadev/sdk";
 
 const model = wrapLanguageModel({
   model: openrouter.chat("anthropic/claude-3.5-sonnet"),
@@ -120,6 +121,7 @@ sdk.start();
 ## What You Get (Proxy + AI SDK Together)
 
 Using both the Quota proxy and AI SDK telemetry gives you:
+
 - proxy-level transport metrics (status, latency, stream timing, bytes, error taxonomy)
 - SDK-level semantic spans (function IDs, metadata, tool activity, model call traces)
 - end-to-end correlation via `x-request-id` / `quotaRequestId`
@@ -129,4 +131,3 @@ Using both the Quota proxy and AI SDK telemetry gives you:
 - The middleware is additive; it does not replace provider SDK telemetry.
 - `injectHeaders` is enabled by default so Quota proxy correlation works out of the box.
 - For non-proxy direct provider calls, telemetry still works; only Quota-specific headers may be unused.
-
