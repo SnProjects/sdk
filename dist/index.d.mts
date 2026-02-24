@@ -1,3 +1,5 @@
+import { LanguageModelMiddleware } from 'ai';
+
 /**
  * Quota SDK Types
  */
@@ -209,4 +211,66 @@ declare class Quota {
     }>;
 }
 
-export { type CheckParams, type CheckResult, type Invoice, type InvoiceLineItem, type InvoiceParams, Quota, QuotaBilling, type QuotaConfig, type TrackParams, type UsageParams, type UsageRecord, type UsageResponse };
+/**
+ * AI SDK middleware for Quota correlation + telemetry enablement.
+ *
+ * This middleware does 3 things:
+ * 1. Enables `experimental_telemetry` by default (OpenTelemetry spans in AI SDK)
+ * 2. Injects correlation metadata (request ID, tenant/customer context)
+ * 3. Optionally injects proxy headers so proxy + app spans can be correlated
+ *
+ * Works with AI SDK language model middleware (`LanguageModelV3Middleware`).
+ */
+
+type Primitive = string | number | boolean;
+type TelemetryMetadataValue = Primitive | Array<Primitive | null | undefined>;
+interface QuotaAISDKTelemetryEvent {
+    requestId: string;
+    operation: "generate" | "stream";
+    providerId?: string;
+    modelId?: string;
+    startedAt: number;
+    latencyMs?: number;
+    error?: unknown;
+}
+interface QuotaAISDKTelemetryOptions {
+    functionId?: string;
+    tracer?: unknown;
+    recordInputs?: boolean;
+    recordOutputs?: boolean;
+    metadata?: Record<string, TelemetryMetadataValue>;
+    customerId?: string;
+    tags?: Record<string, string>;
+    orgId?: string;
+    injectHeaders?: boolean;
+    createRequestId?: () => string;
+    onStart?: (event: QuotaAISDKTelemetryEvent) => void | Promise<void>;
+    onFinish?: (event: QuotaAISDKTelemetryEvent & {
+        latencyMs: number;
+    }) => void | Promise<void>;
+    onError?: (event: QuotaAISDKTelemetryEvent & {
+        latencyMs: number;
+        error: unknown;
+    }) => void | Promise<void>;
+}
+/**
+ * Create AI SDK language-model middleware that enables telemetry and Quota correlation.
+ *
+ * Usage:
+ * ```ts
+ * import { wrapLanguageModel } from "ai";
+ * import { createQuotaAISDKTelemetryMiddleware } from "@quota/sdk";
+ *
+ * const model = wrapLanguageModel({
+ *   model: openai("gpt-4o"),
+ *   middleware: createQuotaAISDKTelemetryMiddleware({
+ *     functionId: "chat.reply",
+ *     customerId: "cus_123",
+ *     tags: { feature: "chat" },
+ *   }),
+ * });
+ * ```
+ */
+declare function createQuotaAISDKTelemetryMiddleware(options?: QuotaAISDKTelemetryOptions): LanguageModelMiddleware;
+
+export { type CheckParams, type CheckResult, type Invoice, type InvoiceLineItem, type InvoiceParams, Quota, type QuotaAISDKTelemetryEvent, type QuotaAISDKTelemetryOptions, QuotaBilling, type QuotaConfig, type TrackParams, type UsageParams, type UsageRecord, type UsageResponse, createQuotaAISDKTelemetryMiddleware };

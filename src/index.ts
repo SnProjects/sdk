@@ -39,6 +39,7 @@
 
 export { Quota } from './client';
 export { QuotaBilling } from './billing';
+export { createQuotaAISDKTelemetryMiddleware } from './ai-sdk-telemetry';
 export type {
   QuotaConfig,
   TrackParams,
@@ -51,3 +52,7 @@ export type {
   UsageResponse,
   UsageRecord,
 } from './types';
+export type {
+  QuotaAISDKTelemetryOptions,
+  QuotaAISDKTelemetryEvent,
+} from './ai-sdk-telemetry';

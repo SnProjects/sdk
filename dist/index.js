@@ -21,7 +21,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var index_exports = {};
 __export(index_exports, {
   Quota: () => Quota,
-  QuotaBilling: () => QuotaBilling
+  QuotaBilling: () => QuotaBilling,
+  createQuotaAISDKTelemetryMiddleware: () => createQuotaAISDKTelemetryMiddleware
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -208,8 +209,153 @@ var Quota = class {
     return response.json();
   }
 };
+
+// src/ai-sdk-telemetry.ts
+function defaultRequestId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `qai_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+function serializeTags(tags) {
+  if (!tags) return void 0;
+  const pairs = Object.entries(tags).filter(([k, v]) => k && v != null && v !== "").map(([k, v]) => `${k}=${v}`);
+  return pairs.length > 0 ? pairs.join(",") : void 0;
+}
+function withHeaderObject(headers) {
+  if (!headers || typeof headers !== "object" || Array.isArray(headers)) {
+    return {};
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(headers)) {
+    if (typeof v === "string") out[k] = v;
+  }
+  return out;
+}
+function mergeTelemetry(existing, options, requestId) {
+  const metadata = {
+    ...existing?.metadata ?? {},
+    ...options.metadata ?? {},
+    quotaRequestId: requestId
+  };
+  if (options.customerId) metadata.quotaCustomerId = options.customerId;
+  if (options.orgId) metadata.quotaOrgId = options.orgId;
+  if (options.tags) metadata.quotaTags = Object.entries(options.tags).map(([k, v]) => `${k}:${v}`);
+  return {
+    ...existing ?? {},
+    isEnabled: existing?.isEnabled ?? true,
+    recordInputs: existing?.recordInputs ?? options.recordInputs,
+    recordOutputs: existing?.recordOutputs ?? options.recordOutputs,
+    functionId: existing?.functionId ?? options.functionId,
+    tracer: existing?.tracer ?? options.tracer,
+    metadata
+  };
+}
+function createQuotaAISDKTelemetryMiddleware(options = {}) {
+  const createRequestId = options.createRequestId ?? defaultRequestId;
+  return {
+    specificationVersion: "v3",
+    async transformParams({ type, params, model }) {
+      const requestId = createRequestId();
+      const next = { ...params };
+      next.providerOptions = {
+        ...next.providerOptions ?? {},
+        quota: {
+          ...next.providerOptions?.quota ?? {},
+          requestId
+        }
+      };
+      next.experimental_telemetry = mergeTelemetry(
+        next.experimental_telemetry,
+        options,
+        requestId
+      );
+      if (options.injectHeaders !== false) {
+        const headers = withHeaderObject(next.headers);
+        headers["x-request-id"] = headers["x-request-id"] ?? requestId;
+        if (options.customerId && !headers["x-quota-customer"]) {
+          headers["x-quota-customer"] = options.customerId;
+        }
+        const serializedTags = serializeTags(options.tags);
+        if (serializedTags && !headers["x-quota-tag"]) {
+          headers["x-quota-tag"] = serializedTags;
+        }
+        next.headers = headers;
+      }
+      if (options.onStart) {
+        await options.onStart({
+          requestId,
+          operation: type,
+          startedAt: Date.now(),
+          providerId: model?.provider,
+          modelId: model?.modelId
+        });
+      }
+      return next;
+    },
+    async wrapGenerate({ doGenerate, params, model }) {
+      const startedAt = Date.now();
+      const requestId = params?.providerOptions?.quota?.requestId ?? createRequestId();
+      try {
+        const result = await doGenerate();
+        const latencyMs = Date.now() - startedAt;
+        await options.onFinish?.({
+          requestId,
+          operation: "generate",
+          startedAt,
+          latencyMs,
+          providerId: model?.provider,
+          modelId: model?.modelId
+        });
+        return result;
+      } catch (error) {
+        const latencyMs = Date.now() - startedAt;
+        await options.onError?.({
+          requestId,
+          operation: "generate",
+          startedAt,
+          latencyMs,
+          error,
+          providerId: model?.provider,
+          modelId: model?.modelId
+        });
+        throw error;
+      }
+    },
+    async wrapStream({ doStream, params, model }) {
+      const startedAt = Date.now();
+      const requestId = params?.providerOptions?.quota?.requestId ?? createRequestId();
+      try {
+        const result = await doStream();
+        const latencyMs = Date.now() - startedAt;
+        await options.onFinish?.({
+          requestId,
+          operation: "stream",
+          startedAt,
+          latencyMs,
+          providerId: model?.provider,
+          modelId: model?.modelId
+        });
+        return result;
+      } catch (error) {
+        const latencyMs = Date.now() - startedAt;
+        await options.onError?.({
+          requestId,
+          operation: "stream",
+          startedAt,
+          latencyMs,
+          error,
+          providerId: model?.provider,
+          modelId: model?.modelId
+        });
+        throw error;
+      }
+    }
+  };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   Quota,
-  QuotaBilling
+  QuotaBilling,
+  createQuotaAISDKTelemetryMiddleware
 });
