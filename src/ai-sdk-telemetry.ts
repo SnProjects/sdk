@@ -12,9 +12,7 @@
 import type { LanguageModelMiddleware } from "ai";
 
 type Primitive = string | number | boolean;
-type TelemetryMetadataValue =
-  | Primitive
-  | Array<Primitive | null | undefined>;
+type TelemetryMetadataValue = Primitive | Array<Primitive | null | undefined>;
 
 export interface QuotaAISDKTelemetryEvent {
   requestId: string;
@@ -45,8 +43,12 @@ export interface QuotaAISDKTelemetryOptions {
   createRequestId?: () => string;
 
   onStart?: (event: QuotaAISDKTelemetryEvent) => void | Promise<void>;
-  onFinish?: (event: QuotaAISDKTelemetryEvent & { latencyMs: number }) => void | Promise<void>;
-  onError?: (event: QuotaAISDKTelemetryEvent & { latencyMs: number; error: unknown }) => void | Promise<void>;
+  onFinish?: (
+    event: QuotaAISDKTelemetryEvent & { latencyMs: number },
+  ) => void | Promise<void>;
+  onError?: (
+    event: QuotaAISDKTelemetryEvent & { latencyMs: number; error: unknown },
+  ) => void | Promise<void>;
 }
 
 function defaultRequestId(): string {
@@ -78,7 +80,7 @@ function withHeaderObject(headers: unknown): Record<string, string> {
 function mergeTelemetry(
   existing: any,
   options: QuotaAISDKTelemetryOptions,
-  requestId: string
+  requestId: string,
 ): any {
   const metadata: Record<string, TelemetryMetadataValue> = {
     ...(existing?.metadata ?? {}),
@@ -87,7 +89,10 @@ function mergeTelemetry(
   };
   if (options.customerId) metadata.quotaCustomerId = options.customerId;
   if (options.orgId) metadata.quotaOrgId = options.orgId;
-  if (options.tags) metadata.quotaTags = Object.entries(options.tags).map(([k, v]) => `${k}:${v}`);
+  if (options.tags)
+    metadata.quotaTags = Object.entries(options.tags).map(
+      ([k, v]) => `${k}:${v}`,
+    );
 
   return {
     ...(existing ?? {}),
@@ -106,7 +111,7 @@ function mergeTelemetry(
  * Usage:
  * ```ts
  * import { wrapLanguageModel } from "ai";
- * import { createQuotaAISDKTelemetryMiddleware } from "@quota/sdk";
+ * import { createQuotaAISDKTelemetryMiddleware } from "@usequota/sdk";
  *
  * const model = wrapLanguageModel({
  *   model: openai("gpt-4o"),
@@ -119,7 +124,7 @@ function mergeTelemetry(
  * ```
  */
 export function createQuotaAISDKTelemetryMiddleware(
-  options: QuotaAISDKTelemetryOptions = {}
+  options: QuotaAISDKTelemetryOptions = {},
 ): LanguageModelMiddleware {
   const createRequestId = options.createRequestId ?? defaultRequestId;
 
@@ -141,7 +146,7 @@ export function createQuotaAISDKTelemetryMiddleware(
       next.experimental_telemetry = mergeTelemetry(
         next.experimental_telemetry,
         options,
-        requestId
+        requestId,
       );
 
       if (options.injectHeaders !== false) {
@@ -172,8 +177,9 @@ export function createQuotaAISDKTelemetryMiddleware(
     async wrapGenerate({ doGenerate, params, model }) {
       const startedAt = Date.now();
       const requestId =
-        ((params as any)?.providerOptions?.quota?.requestId as string | undefined) ??
-        createRequestId();
+        ((params as any)?.providerOptions?.quota?.requestId as
+          | string
+          | undefined) ?? createRequestId();
       try {
         const result = await doGenerate();
         const latencyMs = Date.now() - startedAt;
@@ -203,8 +209,9 @@ export function createQuotaAISDKTelemetryMiddleware(
     async wrapStream({ doStream, params, model }) {
       const startedAt = Date.now();
       const requestId =
-        ((params as any)?.providerOptions?.quota?.requestId as string | undefined) ??
-        createRequestId();
+        ((params as any)?.providerOptions?.quota?.requestId as
+          | string
+          | undefined) ?? createRequestId();
       try {
         const result = await doStream();
         const latencyMs = Date.now() - startedAt;

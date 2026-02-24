@@ -1,21 +1,25 @@
 {
-  "name": "@quota/sdk",
+  "name": "@usequota/sdk",
   "version": "0.1.0",
   "description": "Quota SDK for usage-based billing of AI features",
-  "main": "dist/index.js",
-  "module": "dist/index.mjs",
-  "types": "dist/index.d.ts",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
   },
+  "sideEffects": false,
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {},
   "devDependencies": {
@@ -25,17 +29,38 @@
   "peerDependencies": {
     "ai": ">=5"
   },
+  "peerDependenciesMeta": {
+    "ai": {
+      "optional": true
+    }
+  },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "keywords": [
+    "quota",
     "ai",
     "billing",
     "metering",
     "usage",
     "openai",
     "anthropic",
-    "llm"
+    "llm",
+    "saas",
+    "usage-based-billing"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/usequota/quota.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://usequota.dev",
+  "bugs": {
+    "url": "https://github.com/usequota/quota/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

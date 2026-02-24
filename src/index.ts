@@ -1,9 +1,9 @@
 /**
- * @quota/sdk - Usage-based billing for AI features
+ * @usequota/sdk - Usage-based billing for AI features
  *
  * @example
  * ```ts
- * import { Quota } from '@quota/sdk';
+ * import { Quota } from '@usequota/sdk';
  *
  * const quota = new Quota({ apiKey: process.env.QUOTA_KEY });
  *
@@ -37,9 +37,9 @@
  * ```
  */
 
-export { Quota } from './client';
-export { QuotaBilling } from './billing';
-export { createQuotaAISDKTelemetryMiddleware } from './ai-sdk-telemetry';
+export { Quota } from "./client";
+export { QuotaBilling } from "./billing";
+export { createQuotaAISDKTelemetryMiddleware } from "./ai-sdk-telemetry";
 export type {
   QuotaConfig,
   TrackParams,
@@ -51,8 +51,8 @@ export type {
   UsageParams,
   UsageResponse,
   UsageRecord,
-} from './types';
+} from "./types";
 export type {
   QuotaAISDKTelemetryOptions,
   QuotaAISDKTelemetryEvent,
-} from './ai-sdk-telemetry';
+} from "./ai-sdk-telemetry";
